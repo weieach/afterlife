@@ -369,9 +369,9 @@ html.is-locked { overflow: hidden; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #E2B33A; /* the Money gold yellow, from the category colours (survey/content/images.js) */
+  background: var(--soft); /* very light gray (#f2f2f2) for now; was #E2B33A, the Money gold yellow from the category colours (survey/content/images.js) */
   overflow: hidden;
-  isolation: isolate; /* the backdrop photo (z-index -1) stays on the yellow, under the steps and the card */
+  isolation: isolate; /* the backdrop photo (z-index -1) stays on the stage's colour, under the steps and the card */
   /* the machine's height; everything in it is measured in thousandths of that (u).
      Turned, it shows about .63 of its height across; the steps (left) and cart (right) take 340px each */
   --h: min(70dvh, 860px, (100vw - 2 * var(--gutter) - 2 * 340px) / .66);
@@ -389,7 +389,7 @@ html.is-locked { overflow: hidden; }
 .vm-steps { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; }
 .vm-steps li { display: grid; grid-template-columns: 1.5em minmax(0, 1fr); column-gap: 8px; align-items: baseline; font-size: 15px; line-height: 1.35; }
 .vm-steps__no { font-size: 1.35em; line-height: 1; }
-.vm-steps .bi__en { margin-top: .15em; font-size: 14px; color: rgb(0 0 0 / .7); } /* on the yellow */
+.vm-steps .bi__en { margin-top: .15em; font-size: 14px; color: rgb(0 0 0 / .7); }
 
 /* the machine's cart: always on screen, at the right */
 .vm-cart {

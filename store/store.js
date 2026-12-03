@@ -12,20 +12,22 @@
   // The 中文 / EN switch in the header (and the survey's) keeps its choice under LANG_KEY, which
   // wins over the browser's. ?lang=zh or ?lang=en in the address overrides both, to preview.
   const LANG_KEY = 'afterlife-lang';
+  const KEEP_MONEY = 'afterlife-store-keep-money'; // one reload's worth (sessionStorage): see MONEY_KEYS
   const asked = new URLSearchParams(location.search).get('lang');
   const chosen = (() => { try { return localStorage.getItem(LANG_KEY); } catch (_) { return null; } })();
   const LANG = asked === 'zh' || asked === 'en' ? asked
     : chosen === 'zh' || chosen === 'en' ? chosen
     : /^zh\b/i.test(navigator.languages?.[0] || navigator.language || '') ? 'zh' : 'en';
   document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
-  // switching: kept, and the page drawn again in it (the balance, the till and the money on the
-  // ground are all saved, so they come back as they were)
+  // switching: kept, and the page drawn again in it. The money is normally gone on a reload
+  // (below), but not this one: KEEP_MONEY tells the next load to keep it.
   document.querySelectorAll('.lang-switch [data-lang]').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(btn.dataset.lang === LANG));
     btn.addEventListener('click', () => {
       if (btn.dataset.lang === LANG) return;
       let kept = false;
       try { localStorage.setItem(LANG_KEY, btn.dataset.lang); kept = true; } catch (_) { /* storage unavailable */ }
+      try { sessionStorage.setItem(KEEP_MONEY, '1'); } catch (_) { /* storage unavailable */ }
       const url = new URL(location.href);
       url.searchParams.delete('lang');
       if (!kept) url.searchParams.set('lang', btn.dataset.lang); // storage off: the address carries it
@@ -142,7 +144,17 @@
     return top;
   }
 
-  /* ---------- balance (kept in this browser): $0 until the promo is claimed ---------- */
+  /* ---------- balance: $0 until the promo is claimed ---------- */
+
+  // The money doesn't outlast the page: every load starts at $0 with the promo to come, and no
+  // money in the machine or on the ground (the cart and the 2D / 3D view are still kept). Only a
+  // language switch, which reloads the page, keeps it (KEEP_MONEY, set just before).
+  const MONEY_KEYS = ['afterlife-store-balance', 'afterlife-store-promo', 'afterlife-store-credit', 'afterlife-store-loose'];
+  let keepMoney = false;
+  try { keepMoney = !!sessionStorage.getItem(KEEP_MONEY); sessionStorage.removeItem(KEEP_MONEY); } catch (_) { /* unavailable */ }
+  if (!keepMoney) {
+    try { MONEY_KEYS.forEach((key) => localStorage.removeItem(key)); } catch (_) { /* unavailable: nothing was kept */ }
+  }
 
   const BALANCE_KEY = 'afterlife-store-balance';
   const PROMO_KEY = 'afterlife-store-promo'; // '' (not yet shown) | 'rejected' | 'claimed'
@@ -593,22 +605,20 @@
     vmStep('list');
     return order;
   }
-  $('#vm-send-print').addEventListener('click', async () => {
+  // Print & burn at home, the one way to send (burning digitally is switched off): whatever was
+  // bought, the same ready-made paper model downloads (products.js paperModel).
+  $('#vm-send-print').addEventListener('click', () => {
     const order = takeVended();
     if (!order.length) return;
+    const { src, name } = window.STORE.paperModel;
+    const link = document.createElement('a');
+    link.href = new URL(src, location.href).href;
+    link.download = name;
+    document.body.append(link);
+    link.click();
+    link.remove();
     const statusLine = $('#vm-cart-status');
-    fill(statusLine, 'store.preparing');
-    try {
-      await window.STORE_MODEL.download(order, sheetText());
-      fillOne(statusLine, LANG === 'zh' ? `${say('store.downloaded')}。${say('store.downloadedDesc')}` : `${say('store.downloaded')}. ${say('store.downloadedDesc')}`);
-    } catch (err) {
-      console.error('[store] could not make the paper models', err);
-      fill(statusLine, 'store.pdfError');
-    }
-  });
-  $('#vm-send-burn').addEventListener('click', () => {
-    const order = takeVended();
-    if (order.length) startBurn(order);
+    fillOne(statusLine, LANG === 'zh' ? `${say('store.downloaded')}。${say('store.downloadedDesc')}` : `${say('store.downloaded')}. ${say('store.downloadedDesc')}`);
   });
   $('#vm-return').addEventListener('click', (e) => returnChange(e.currentTarget));
   // hovering Return change (the card's link or the machine's round button): a tooltip at once,
@@ -623,7 +633,8 @@
 
   // 2D or 3D: the header's switch, remembered in this browser (2D at first)
   const VIEW_KEY = 'afterlife-store-view';
-  let view = read(VIEW_KEY) === '3d' ? '3d' : '2d';
+  // (while the switch is hidden, always 2D, whatever was chosen before)
+  let view = !$('#view-switch').hidden && read(VIEW_KEY) === '3d' ? '3d' : '2d';
   function setView(mode) {
     view = mode;
     write(VIEW_KEY, mode);

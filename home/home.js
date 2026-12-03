@@ -41,9 +41,15 @@
 
   const { Engine, Bodies, Body, Composite, Vertices } = Matter;
 
-  const H = 960;            // world height in units; the width follows the screen's shape
+  const H0 = 960;           // world height in units, on a screen-tall panel; the width follows its shape
+  let H = H0;               // the same, but less on ?doc's shorter panel (resize()), so the cutouts keep their size
   const DROP_EVERY = 150;   // ms between drops on a screen as wide as it is tall (wider: faster)
-  const SIZE = [150, 230];  // typical item size in world units (scaled by each cutout's own shape)
+  // ?doc in the address: a clean first screen for documentation (no logo tab, no card, the
+  // cutouts a little larger). The page is otherwise unchanged.
+  const DOC = new URLSearchParams(location.search).has('doc');
+  if (DOC) document.documentElement.classList.add('is-doc');
+  const BIGGER = DOC ? 1.2 : 1;
+  const SIZE = [150 * BIGGER, 230 * BIGGER];  // typical item size in world units (scaled by each cutout's own shape)
   const MAX_ITEMS = 160;    // hard stop, in case the pile never quite reaches the line
   const AIRBORNE = 5;       // at most this many falling at once
 
@@ -73,9 +79,10 @@
     const L = f, T = f, R = r.width - f, B = r.height - f;
     const top = r.top + window.scrollY; // the panel's top on the page; the header is fixed at the top of it
     const b = brandEl.getBoundingClientRect();
-    const tl = b.width ? { r: b.right - r.left + f * 1.6, b: b.bottom - top + f * 1.2 } : null;
+    const tl = b.width && !DOC ? { r: b.right - r.left + f * 1.6, b: b.bottom - top + f * 1.2 } : null;
     const nl = c.left - r.left - f, nt = c.top - r.top - f;
     const full = nl <= L + 1; // phones: the card spans the width
+    if (DOC) return { w: r.width, h: r.height, f, L, T, R, B, nl: null, nt: null, tl }; // no card zone
     return { w: r.width, h: r.height, f, L, T, R, B: full ? nt : B, nl: full ? null : nl, nt: full ? null : nt, tl };
   }
 
@@ -113,7 +120,7 @@
   }
 
   function clip(g) {
-    const rad = g.f * 1.9; // as home.css --radius, which is about twice the frame
+    const rad = DOC ? 0 : g.f * 1.9; // as home.css --radius, which is about twice the frame (?doc: square)
     box.style.clipPath = `path('${roundedPath(outlinePoints(g), rad)}')`;
   }
 
@@ -143,6 +150,27 @@
     }).observe(box);
     calm.addEventListener('change', () => { if (on && !frame) frame = requestAnimationFrame(paint); });
   })();
+
+  // film grain over the gradient (under the cutouts): a tile of random grey pixels,
+  // drawn at half a device pixel each, blended over it (home.css .hero__grain)
+  {
+    const dpr = window.devicePixelRatio || 1;
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 256;
+    const g = tile.getContext('2d');
+    const px = g.createImageData(256, 256);
+    for (let i = 0; i < px.data.length; i += 4) {
+      const v = Math.random() * 255;
+      px.data[i] = px.data[i + 1] = px.data[i + 2] = v;
+      px.data[i + 3] = 255;
+    }
+    g.putImageData(px, 0, 0);
+    const grain = document.createElement('div');
+    grain.className = 'hero__grain';
+    grain.style.backgroundImage = `url(${tile.toDataURL()})`;
+    grain.style.backgroundSize = `${256 / dpr / 2}px`; // two grains to a device pixel: fine, soft grain
+    canvas.before(grain); // over the gradient, under the cutouts
+  }
 
   // ---- cutouts: the survey's own lists, minus retired items ---------------------------------
   const IMG = window.SURVEY_IMAGES || {};
@@ -308,7 +336,7 @@
     const target = (SIZE[0] + Math.random() * (SIZE[1] - SIZE[0])) * narrow;
     // size by area, so long thin things don't come out huge and round ones tiny
     let s = target / Math.sqrt(cut.area / 0.55);
-    s = Math.min(s, (Math.min(W, H) * 0.44) / Math.max(cut.iw, cut.ih)); // nothing over 44% of the frame's shorter side
+    s = Math.min(s, (Math.min(W, H0) * 0.44 * BIGGER) / Math.max(cut.iw, cut.ih)); // nothing over 44% of the frame's shorter side
     const verts = cut.hull.map((p) => ({ x: p.x * s, y: p.y * s }));
     const centre = Vertices.centre(verts);
     const half = (Math.max(cut.iw, cut.ih) * s) / 2;
@@ -637,6 +665,8 @@
     const dpr = window.devicePixelRatio || 1;
     canvas.width = flameCanvas.width = Math.round(r.width * dpr);
     canvas.height = flameCanvas.height = Math.round(r.height * dpr);
+    // ?doc: the panel is shorter than the screen, and the world with it, so a unit is as many px as usual
+    if (DOC) H = H0 * (r.height / (window.innerHeight || r.height));
     scale = canvas.height / H;
     W = H * (r.width / r.height);
     geo = measure();

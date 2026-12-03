@@ -70,7 +70,14 @@ window.STORE = {
     machine: { left: 328, right: 670, bottom: 918 },
   },
 
-  // Ready-made paper model PDFs, by item id (paths relative to store/). An item listed here
+  // The paper model every order downloads at checkout, whatever was bought (path relative to
+  // store/; name: what the downloaded file is called)
+  paperModel: {
+    src: '../3th iteration - car low poly  (texture fix).pdf',
+    name: 'underworld-paper-model.pdf',
+  },
+
+  // (Not used while paperModel is set.) Ready-made paper model PDFs, by item id (paths relative to store/). An item listed here
   // downloads its own file at checkout; any other gets a printable box with its cutout,
   // made in the browser (paper-model.js).
   // e.g. 'apple-products': 'models/apple-products.pdf',

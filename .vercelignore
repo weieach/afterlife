@@ -23,3 +23,6 @@
 .vercel
 .env*
 /reel/README.md
+
+# Supabase exports: hold names and contacts
+*.csv

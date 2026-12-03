@@ -31,6 +31,14 @@
 .hero__fall > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* the gradient: a 40px noise field (survey/noise.js) stretched to the screen, smoothly */
 .hero__fall .hero__sky { image-rendering: auto; }
+/* film grain over the gradient, under the cutouts (home.js draws the tile) */
+.hero__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  opacity: .35;
+}
 /* the fires' flames, over the cutouts: the survey's flame look (style.css .pill__flames): blur
    merges the particles into one sheet, #flame-edge (index.html) gives it a crisp outline */
 .hero__fall .hero__flames {
@@ -131,3 +139,12 @@
   .hero__infinity { font-size: calc(var(--h1-size) * 1.7); margin-bottom: .6em; }
   .hero__actions { margin-top: 1.5em; }
 }
+
+/* ?doc (home.js): a clean first screen for documentation, without the logo tab and the card */
+.is-doc .screen--intro .topbar .brand,
+.is-doc .hero__card,
+.is-doc .scroll-tip { visibility: hidden; }
+/* ?doc: the panel at 1668 × 722 (as wide as the screen, its height to match), square corners
+   (home.js draws the outline) */
+.is-doc .hero { height: auto; aspect-ratio: 1668 / 722; }
+.is-doc .hero__fall { clip-path: inset(var(--frame)); }

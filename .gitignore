@@ -3,3 +3,6 @@
 
 # Local notes, not committed
 /reel/README.md
+
+# Supabase exports: hold names and contacts
+*.csv
