@@ -1,0 +1,674 @@
+/* The store (store/index.html). Built on the gallery's look (survey/style.css, "results page"):
+   the same solid header, dotted ∞ over a centred title, and ruled tiles on category colours. */
+
+html.is-locked { overflow: hidden; }
+
+/* ---------- header: the cart button ---------- */
+
+.screen--store .topbar .store__cart-btn {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+.screen--store .topbar .store__cart-btn:hover { background: var(--bg); color: var(--fg); border-color: var(--fg); }
+.store__cart-btn .bi__zh { font-size: 1.15em; } /* as "Take the survey" */
+.store__cart-btn.is-bumped { animation: cart-bump .45s ease-out; }
+@keyframes cart-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .store__cart-btn.is-bumped { animation: none; } }
+
+/* ---------- header: the 2D / 3D switch, left of the cart ---------- */
+
+.view-switch { display: flex; align-self: center; border: 1px solid var(--fg); background: var(--bg); }
+.view-switch button {
+  min-width: 44px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+.view-switch button + button { border-left: 1px solid var(--fg); }
+.view-switch button[aria-pressed="true"] { background: var(--fg); color: var(--bg); cursor: default; }
+.view-switch button:not([aria-pressed="true"]):hover { background: var(--soft); }
+.view-switch button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+/* ---------- header: no bar, fixed over the vending machine (the whole page) ---------- */
+
+.screen--store .topbar { position: fixed; left: 0; right: 0; margin: 0; background: transparent; }
+
+/* ---------- the wallet: the balance (and the debug reset), fixed at the bottom left ---------- */
+
+.wallet {
+  position: fixed;
+  z-index: 15;
+  left: var(--gutter);
+  bottom: clamp(12px, 2vw, 24px);
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* the balance as a coin purse: white, a black outline, a rounded body under a kiss-lock frame */
+.balance {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 150px;
+  height: 60px;
+  margin-top: 22px; /* room for the frame and clasp on top */
+  padding: 6px 20px 10px;
+  border: 1.5px solid #000;
+  border-radius: 18px 18px 34px 34px / 14px 14px 38px 38px;
+  background: #fff;
+  color: var(--fg);
+  font: inherit;
+  line-height: 1.2;
+  cursor: pointer; /* clicked, the notes pop out of it (store.js) */
+  transition: background-color .3s, color .3s, transform .2s;
+}
+/* the frame: an arch along the top, behind the body */
+.balance::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 16%;
+  right: 16%;
+  top: -16px;
+  height: 30px;
+  border: 1.5px solid #000;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: #fff;
+}
+/* the clasp: two little balls kissing at the top */
+.balance::after {
+  content: "";
+  position: absolute;
+  top: -24px;
+  left: calc(50% - 10px);
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid #000;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 9px 0 0 -1.5px #fff, 9px 0 0 0 #000;
+}
+.balance:hover { background: var(--soft); }
+.balance.is-target { transform: scale(1.08); background: var(--soft); } /* notes held over it */
+.balance__label { font-size: 13px; color: var(--muted); }
+.balance__label.bi > span { display: inline; }
+.balance__label .bi__zh { margin-right: .35em; }
+.balance__value { font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.balance.is-up { background: #E2B33A; } /* counting up: gold */
+.balance.is-up .balance__label { color: var(--fg); }
+.balance:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.balance.is-empty { animation: balance-shake .4s; }
+@keyframes balance-shake {
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+@media (max-width: 700px) {
+  .balance { min-width: 120px; padding: 6px 12px 10px; }
+  .balance__label { font-size: 11px; }
+  .balance__value { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .balance.is-empty { animation: none; } }
+
+/* debugging (products.js debug): resets the balance and the promo; a red dashed square */
+.balance-reset {
+  flex: none;
+  width: 40px;
+  height: 60px;
+  padding: 0;
+  border: 1px dashed var(--required);
+  background: var(--bg);
+  color: var(--required);
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+.balance-reset:hover { background: var(--required); color: var(--bg); }
+.balance-reset:focus-visible { outline: 2px solid var(--required); outline-offset: 2px; }
+/* phones: a little narrower */
+@media (max-width: 700px) {
+  .balance-reset { width: 32px; font-size: 16px; }
+}
+
+/* ---------- cart lines, quantities, totals and send options (used by the machine's card) ---------- */
+
+.cart__lines { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+.line {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--fg);
+}
+.line__img { width: 76px; }
+.line__info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.line__row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.line__price { font-size: 17px; font-variant-numeric: tabular-nums; }
+.line__remove { align-self: flex-start; padding: 0; font-size: 13px; color: var(--muted); }
+.line__remove.bi > span { display: inline; }
+.line__remove .bi__zh { margin-right: .35em; }
+
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--fg); }
+.qty__btn {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.qty__btn:hover:not(:disabled) { background: var(--fg); color: var(--bg); }
+.qty__btn:disabled { color: var(--disabled-fg); cursor: not-allowed; }
+.qty__n { min-width: 2.2em; text-align: center; font-variant-numeric: tabular-nums; }
+
+.cart__total { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 16px; font-size: 17px; }
+.cart__total .bi > span { display: inline; }
+.cart__total .bi__zh { margin-right: .4em; }
+.cart__total strong { font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.send { display: flex; flex-direction: column; gap: 12px; margin: 20px 0 24px; }
+.send__opt {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--fg);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.send__opt:hover { background: var(--fg); color: var(--bg); }
+.send__icon { width: 48px; height: 48px; }
+.send__icon svg { display: block; width: 100%; height: 100%; }
+.send__name { font-size: 19px; line-height: 1.2; }
+/* ---------- burning: full screen, after dark ---------- */
+
+.burn {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: radial-gradient(ellipse at 50% 70%, #2a1408 0%, #0d0805 55%, #050302 100%);
+  color: #fff;
+}
+.burn__pile {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  align-content: center;
+  justify-content: center;
+  gap: 48px 32px;
+  padding: 160px var(--gutter) 120px; /* room above for the flames, clear of the title and Skip */
+  pointer-events: none;
+}
+/* a cutout and its flames (.pill__flames, survey/style.css), as on the survey's pick screen */
+.burn__item { position: relative; transition: opacity .5s; }
+.burn__item.is-gone { opacity: 0; }
+.burn__img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.burn__text {
+  position: absolute;
+  top: clamp(48px, 12vh, 120px);
+  left: var(--gutter);
+  right: var(--gutter);
+  text-align: center;
+  pointer-events: none;
+}
+.burn__title { max-width: none; margin: 0 auto; color: #fff; }
+.burn__desc { margin: 14px 0 0; color: rgb(255 255 255 / .7); font-size: 17px; }
+.burn__actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(28px, 7vh, 64px);
+  display: flex;
+  justify-content: center;
+}
+.burn__skip { color: rgb(255 255 255 / .75); font-size: 15px; }
+.burn__skip.bi > span, .burn__done.bi > span { display: inline; }
+.burn__skip .bi__zh, .burn__done .bi__zh { margin-right: .45em; }
+.burn__done { background: #fff; color: #000; border-color: #fff; }
+.burn__done:not(:disabled):hover { background: transparent; color: #fff; }
+.burn :focus-visible { outline-color: #fff; }
+
+/* ---------- the promo: a hot-pink circle, fireworks bursting from behind it ---------- */
+
+.promo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  overflow-y: auto;
+  background: rgb(8 5 3 / .9);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.promo.is-open { opacity: 1; }
+.fireworks { position: fixed; inset: 0; z-index: 25; width: 100%; height: 100%; pointer-events: none; } /* over the page (the advert's Claim) */
+.promo > .fireworks { z-index: 0; } /* in the promo: behind the card */
+
+/* the card: the landing's circle (home/home.css .hero__card) in hot pink. Everything inside is
+   sized off the circle, so it fits the same way on a phone. */
+.promo__card {
+  --d: min(620px, 80vw, 100dvh - 2 * var(--gutter)); /* diameter */
+  position: relative;
+  z-index: 1;
+  width: var(--d);
+  height: var(--d);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--d) * .12); /* keeps the content inside the round edge */
+  border-radius: 50%;
+  background: #FF69B4; /* hot pink */
+  color: var(--fg);
+  text-align: center;
+  font-size: calc(var(--d) * .042);
+  transform: scale(.6);
+  transition: transform .55s cubic-bezier(.2, 1.5, .4, 1);
+}
+.promo.is-open .promo__card { transform: none; }
+
+/* the note, where the landing has its ∞ */
+.promo__note {
+  display: block;
+  height: 5.4em;
+  width: auto;
+  max-width: 70%;
+  margin: 0 auto .5em;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgb(0 0 0 / .2));
+  transform: rotate(-6deg);
+  animation: note-float 3.2s ease-in-out .6s infinite;
+}
+@keyframes note-float {
+  0%, 100% { transform: rotate(-6deg) translateY(0); }
+  50% { transform: rotate(-3deg) translateY(-6px); }
+}
+
+/* the title: the survey's heading, Chinese over English, as the landing's name */
+.promo__title { max-width: none; margin: 0; font-size: 1.6em; }
+.promo__title > span { display: block; }
+
+.promo__body { max-width: 17em; margin: .7em 0 0; line-height: 1.3; text-wrap: balance; }
+.promo__body > .bi__en { margin-top: .2em; }
+
+/* Claim over No thanks, one line between: the landing's .hero__btn */
+.promo__actions { display: flex; flex-direction: column; align-items: stretch; margin-top: 1.4em; }
+.promo__btn {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: .6em;
+  padding: .55em .4em;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: .8em;
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity .2s ease;
+}
+.promo__btn + .promo__btn { border-top: 1px solid var(--fg); }
+.promo__btn.bi > span { display: inline; }
+.promo__btn .bi__zh { font-size: 1.15em; letter-spacing: .1em; }
+.promo__btn:hover { opacity: .55; }
+.promo__btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .promo__card { --d: min(100vw - 2 * var(--gutter), 80dvh); font-size: calc(var(--d) * .04); padding: calc(var(--d) * .1); }
+  .promo__note { height: 4.2em; margin-bottom: .35em; }
+  .promo__title { font-size: 1.5em; }
+  .promo__body { margin-top: .5em; }
+  .promo__actions { margin-top: 1em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .promo, .promo__card { transition: none; }
+  .promo__note { animation: none; }
+}
+
+/* ---------- the vending machine (machine.js): the whole page ---------- */
+
+.vm-stage {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 560px;
+  margin: 0 calc(-1 * var(--gutter)) calc(-1 * var(--gutter)); /* edge to edge: the whole page */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #E2B33A; /* the Money gold yellow, from the category colours (survey/content/images.js) */
+  overflow: hidden;
+  isolation: isolate; /* the backdrop photo (z-index -1) stays on the yellow, under the steps and the card */
+  /* the machine's height; everything in it is measured in thousandths of that (u).
+     Turned, it shows about .63 of its height across; the steps (left) and cart (right) take 340px each */
+  --h: min(70dvh, 860px, (100vw - 2 * var(--gutter) - 2 * 340px) / .66);
+  scroll-margin-top: 0;
+  --u: calc(var(--h) / 1000);
+}
+.vm-stage__head {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--header-h, 92px) + 28px); /* clear of the sticky header (its height: store.js) */
+  left: var(--gutter);
+  width: 300px;
+}
+/* how it works: ① ② ③ ④, Chinese over English */
+.vm-steps { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; }
+.vm-steps li { display: grid; grid-template-columns: 1.5em minmax(0, 1fr); column-gap: 8px; align-items: baseline; font-size: 15px; line-height: 1.35; }
+.vm-steps__no { font-size: 1.35em; line-height: 1; }
+.vm-steps .bi__en { margin-top: .15em; font-size: 14px; color: rgb(0 0 0 / .7); } /* on the yellow */
+
+/* the machine's cart: always on screen, at the right */
+.vm-cart {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--header-h, 92px) + 28px);
+  right: var(--gutter);
+  bottom: 32px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--fg);
+  background: var(--bg);
+  overflow-y: auto;
+}
+.vm-cart__title { margin: 0 0 12px; font-size: 22px; font-weight: 500; line-height: 1.15; }
+.vm-cart__title .bi__en { font-family: "scatterplot-vf", var(--font); font-weight: 300; margin-top: .1em; }
+.vm-cart__title:lang(en) { font-family: "scatterplot-vf", var(--font); font-weight: 300; } /* one language: English titles in the display face */
+.vm-cart__credit { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid var(--fg); border-bottom: 1px solid var(--fg); }
+.vm-cart__credit-label.bi > span { display: inline; }
+.vm-cart__credit-label .bi__zh { margin-right: .4em; }
+.vm-cart__credit-value { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vm-cart__return { align-self: flex-end; margin-top: 6px; font-size: 13px; }
+.vm-cart__return.bi > span { display: inline; }
+.vm-cart__return .bi__zh { margin-right: .35em; }
+.vm-cart__return.is-off { color: var(--muted); } /* nothing in: still clickable, it says so */
+.vm-cart__empty { margin: 18px 0 0; color: var(--muted); font-size: 15px; }
+.vm-cart__lines { flex: 0 1 auto; margin-top: 8px; }
+.vm-cart .line { grid-template-columns: 60px minmax(0, 1fr); padding: 12px 0; }
+.vm-cart .line__img { width: 60px; }
+.line__qty { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vm-cart__foot { margin-top: auto; padding-top: 16px; }
+.vm-cart__reset { display: block; margin: 0 0 12px; padding: 0; font-size: 13px; color: var(--muted); }
+.vm-cart__reset.bi > span { display: inline; }
+.vm-cart__reset .bi__zh { margin-right: .35em; }
+.vm-cart[hidden] { display: none; }
+.vm-cart__foot[hidden] { display: none; }
+/* its two steps share the card: the list with Confirm, then how to send */
+.vm-cart__step { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.vm-cart__step[hidden] { display: none; }
+.vm-cart__go { width: 100%; min-width: 0; }
+.vm-cart__go.bi > span, .vm-cart__back.bi > span { display: inline; }
+.vm-cart__go .bi__zh, .vm-cart__back .bi__zh { margin-right: .45em; }
+.vm-cart__back { align-self: flex-start; min-width: 0; margin-top: auto; }
+.vm-cart__send { margin: 0 0 20px; gap: 8px; }
+.vm-cart__send .send__opt { padding: 12px; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; }
+.vm-cart__send .send__icon { width: 36px; height: 36px; }
+.vm-cart__send .send__name { font-size: 16px; }
+.vm-cart__status { margin: 14px 0 0; font-size: 14px; line-height: 1.4; }
+.vm-cart__status:empty { display: none; }
+.vm-cart__status .bi__en { color: var(--muted); margin-top: .2em; }
+
+/* narrower: no room beside the machine, so the steps go above it and the cart below */
+@media (max-width: 1100px) {
+  .vm-stage {
+    height: auto;
+    min-height: 100dvh;
+    justify-content: flex-start;
+    padding: calc(var(--header-h, 92px) + 28px) var(--gutter) 130px; /* the end clear of the purse (fixed, bottom left) */
+    --h: min(62dvh, 860px, (100vw - 2 * var(--gutter) - 16px) / .66);
+  }
+  .vm-stage__head, .vm-cart { position: static; width: auto; }
+  .vm-stage__head { align-self: stretch; }
+  .has-backdrop .vm-stage__head { padding: 14px 16px; border: 1px solid var(--fg); background: var(--bg); } /* a card, like the cart's: readable over the photo */
+  .vm-stage .vm-stage__scene, .vm-stage.has-backdrop .vm-stage__scene { margin-top: 24px; }
+  .vm-stage.has-backdrop { --h: min(62dvh, 860px, (100vw - 2 * var(--gutter) - 16px) / .66); }
+  .vm-cart { align-self: center; width: min(100%, 520px); margin-top: 80px; overflow: visible; } /* clear of the ground, where the money lands */
+}
+@media (max-width: 900px) {
+  .vm-steps { gap: 8px; }
+  .vm-steps li { font-size: 13px; }
+  .vm-steps .bi__en { font-size: 12px; }
+}
+@media (max-width: 700px) {
+  .vm-stage { --h: min(58dvh, (100vw - 2 * var(--gutter) - 16px) / .66); }
+}
+
+.vm-stage__scene {
+  /* 2D (the default): so far off it's as good as flat; 3D (.is-3d, store.js): close enough to see depth */
+  perspective: calc(100000 * var(--u));
+  perspective-origin: 50% 40%;
+  transition: perspective .6s ease;
+  margin-top: calc(var(--topbar-pad) + var(--nav-row)); /* centred in what the header leaves */
+}
+/* with the backdrop photo (products.js backdrop.show): the machine sized so the whole photo
+   (--photo-h machine units tall, from store.js) fills the screen's height, the photo's top at the top */
+.vm-stage.has-backdrop {
+  --h: min(100dvh * 1000 / var(--photo-h, 1600), (100vw - 2 * var(--gutter) - 2 * 340px) / .66);
+  justify-content: flex-start;
+}
+.vm-stage.has-backdrop .vm-stage__scene { margin-top: calc(var(--photo-top, 300) * var(--u)); }
+.vm-stage.is-3d .vm-stage__scene { perspective: calc(2400 * var(--u)); }
+@media (prefers-reduced-motion: reduce) { .vm-stage__scene { transition: none; } }
+/* the return button on the machine's panel (machine.js): an invisible hit area over the drawn one */
+.vm__return-btn { display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.vm__return-btn:hover { background: rgb(0 0 0 / .12); }
+.vm__return-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.vm {
+  position: relative;
+  width: calc(560 * var(--u));
+  height: calc(1000 * var(--u));
+  transform-style: preserve-3d;
+}
+.vm__plane { position: absolute; transform-style: preserve-3d; }
+.vm__face, .vm__back, .vm__wall, .vm__shelf, .vm__strip, .vm__glass { transform-style: flat; }
+.vm__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+.vm__glass { pointer-events: none; }
+.vm__shadow { border-radius: 50%; background: rgb(0 0 0 / .16); pointer-events: none; }
+
+/* the panel's lettering */
+.vm__label { font-family: var(--font); font-size: 16px; fill: #262220; letter-spacing: .06em; }
+.vm__label--light { fill: rgb(255 255 255 / .55); }
+
+/* goods: flat copies, front to back (--z from machine.js) */
+.vm__slot { cursor: pointer; }
+.vm__item {
+  position: absolute;
+  left: 6%;
+  top: 4%;
+  width: 88%;
+  height: 94%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform: translateZ(var(--z));
+  pointer-events: none;
+  user-select: none;
+}
+.vm__slot:hover .vm__item--front { transform: translateZ(var(--z)) translateY(calc(-6 * var(--u))); transition: transform .2s; }
+.vm__item--drop { animation: vm-drop .7s cubic-bezier(.5, 0, .9, .4) forwards; }
+@keyframes vm-drop {
+  0% { transform: translateZ(var(--z)) translateY(0); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateZ(calc(var(--z) + 30 * var(--u))) translateY(calc(520 * var(--u))) rotate(14deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .vm__item--drop { animation-duration: .01s; } }
+
+/* the price strip: each slot's price and button */
+.vm__tag {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(14 * var(--u));
+}
+.vm__price { font-size: calc(20 * var(--u)); font-variant-numeric: tabular-nums; color: #262220; }
+.vm__btn {
+  width: calc(30 * var(--u));
+  height: calc(20 * var(--u));
+  padding: 0;
+  border: calc(2.5 * var(--u)) solid #262220;
+  border-radius: calc(5 * var(--u));
+  background: #fff;
+  cursor: pointer;
+}
+.vm__btn:hover { background: #d9d4cc; }
+.vm__btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.vm__btn.is-lit { animation: vm-lit .9s ease-out; }
+@keyframes vm-lit {
+  0%, 60% { background: #6cff8c; box-shadow: 0 0 calc(12 * var(--u)) #6cff8c; }
+  100% { background: #fff; box-shadow: none; }
+}
+.vm__sold { font-size: calc(15 * var(--u)); letter-spacing: .06em; color: #fff; background: #C9424F; padding: calc(3 * var(--u)) calc(10 * var(--u)); }
+
+/* the money (store.js): a stack of hell bank notes on the ground by the machine, to drag in */
+.vm-money {
+  position: absolute;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.vm-money img { display: block; width: 100%; height: auto; pointer-events: none; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .18)); }
+.vm-money.is-held { cursor: grabbing; z-index: 20; } /* held: above the purse (fixed, z 15), so it can be dropped in */
+/* how much is in the stack */
+.vm-money__tag {
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  padding: 1px 7px;
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.vm-money.is-held img { filter: drop-shadow(0 14px 14px rgb(0 0 0 / .22)); transform: rotate(-6deg) scale(1.04); }
+.vm-money.is-over img { transform: rotate(-6deg) scale(.9); filter: drop-shadow(0 6px 8px rgb(0 0 0 / .25)); }
+.vm-money:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+
+/* the machine's replies: a bubble over it */
+/* ---------- messages (store.js notify); store-* names: the survey has its own .toast ---------- */
+
+/* a toast, near the top of the screen, under the header */
+.store-toast {
+  position: fixed;
+  z-index: 16;
+  top: calc(var(--topbar-pad) + var(--nav-row) + 20px);
+  left: 50%;
+  max-width: min(420px, calc(100vw - 2 * var(--gutter)));
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid var(--fg);
+  background: var(--bg);
+  font-size: 15px;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.store-toast.bi > span, .store-tip.bi > span { display: block; }
+.store-toast .bi__en { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.store-toast.is-on { animation: store-toast-in .25s ease-out; }
+@keyframes store-toast-in { from { opacity: 0; transform: translate(-50%, -8px); } }
+
+/* a tooltip on the button that caused it: above it (or below, near the top), arrow pointing at it */
+.store-tip {
+  --arrow: 0px; /* how far the button's centre is from the tip's, when the tip is kept on screen */
+  position: fixed;
+  z-index: 17;
+  width: max-content;
+  max-width: 240px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+.store-tip .bi__en { opacity: .75; font-size: 12px; margin-top: 2px; }
+.store-tip::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--arrow) - 6px);
+  top: 100%;
+  border: 6px solid transparent;
+  border-top-color: var(--fg);
+}
+.store-tip.is-below { transform: translate(-50%, 0); }
+.store-tip.is-below::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--fg); }
+.store-tip.is-on { animation: store-tip-in .1s ease-out; } /* quick: it answers a hover or a click */
+@keyframes store-tip-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .store-toast.is-on, .store-tip.is-on { animation: none; } }
+
+/* the pickup bin (machine.js bin()): its flap lifts while there's something inside */
+.vm__flap { transition: transform .55s cubic-bezier(.3, 1.4, .5, 1); cursor: default; }
+.vm__bin-item {
+  position: absolute;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) { .vm__flap { transition: none; } }
+
+/* the balance as the notes pop out of it (store.js dropMoney) */
+.balance.is-paying-out { animation: balance-pop .35s ease-out; }
+@keyframes balance-pop {
+  40% { transform: scale(.92); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .balance.is-paying-out { animation: none; } }
+
+/* the machine's note slot (machine.js): hovered, a tooltip says where the money goes, or how much is in */
+.vm__note-slot { cursor: help; }
+
+/* the photo behind the machine (machine.js backdrop()): placed round the machine, under it */
+.vm-stage__scene { position: relative; }
+.vm__backdrop { position: absolute; z-index: -1; display: block; max-width: none; pointer-events: none; user-select: none; }

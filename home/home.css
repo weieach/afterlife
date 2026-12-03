@@ -1,0 +1,133 @@
+/* The main page's hero (index.html): the first full screen of the landing, before the survey's
+   paragraphs. Builds on survey/style.css: its tokens, header and headings. */
+
+:root {
+  --hero-pink: #DB5C93; /* Personal care's peony pink: shows only if the gradient (home.js) can't be drawn */
+}
+
+/* One screen tall, snapped like the paragraphs after it, edge to edge, on the page's white.
+   Inside a thin white frame, one rounded panel holds the moving gradient and the cutouts, with
+   two zones cut out of it: top left for the logo in the header, bottom right for the card. */
+.hero {
+  --frame: clamp(8px, 1vw, 14px);  /* the white border round the panel, and between it and the zones */
+  --radius: clamp(14px, 1.6vw, 26px); /* the panel's corners, the cut-out ones too */
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 calc(-1 * var(--gutter));
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* the panel: cutouts dropping onto the gallery's moving gradient (home.js). home.js cuts its
+   outline (clip-path) round the logo and the card; until then, a plain rounded panel. */
+.hero__fall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--hero-pink);
+  clip-path: inset(var(--frame) round var(--radius));
+}
+.hero__fall > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* the gradient: a 40px noise field (survey/noise.js) stretched to the screen, smoothly */
+.hero__fall .hero__sky { image-rendering: auto; }
+/* the fires' flames, over the cutouts: the survey's flame look (style.css .pill__flames): blur
+   merges the particles into one sheet, #flame-edge (index.html) gives it a crisp outline */
+.hero__fall .hero__flames {
+  pointer-events: none;
+  filter: blur(1.5px) url(#flame-edge) drop-shadow(0 0 6px rgba(255, 150, 50, .45));
+}
+
+/* While screen 1 is under the header, "Take the survey" is put away (the card has its own);
+   home.js sets .is-over-hero. Scrolling on to the next screen, the button drops in. The logo
+   sits in its own white zone, so the difference blend (style.css) shows it black. */
+.screen--intro .topbar .results__take {
+  transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1), visibility 0s;
+}
+.screen--intro .topbar.is-over-hero .results__take {
+  opacity: 0;
+  transform: translateY(-14px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen--intro .topbar .results__take,
+  .screen--intro .topbar.is-over-hero .results__take { transform: none; }
+}
+
+/* the card: the ∞, the name, and the two ways in, in the zone cut out of the panel's bottom
+   right corner, on the page's white. Left-aligned, from the top of the zone. */
+.hero__card {
+  position: absolute;
+  right: var(--frame);
+  bottom: var(--frame);
+  width: clamp(300px, 36vw, 560px);
+  min-height: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(24px, 2.6vw, 44px) clamp(16px, 2vw, 32px);
+  text-align: left;
+  font-size: var(--intro-text); /* the landing's paragraph size; the buttons are sized off it */
+}
+
+/* the dotted ∞ (survey/infinity.js), at its size on the survey's paragraphs, at the left.
+   The box is the mark's own size; its canvas hangs past it, so the margin keeps the dots clear
+   of the name. */
+.hero__infinity {
+  position: relative;
+  width: 1.4em;
+  height: .6em;
+  margin: .1em 0 .8em;
+  font-size: calc(var(--h1-size) * 2);
+  line-height: 1;
+}
+.hero__infinity canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* the name: the survey's heading (.headline), Chinese over English */
+.hero__title { max-width: none; margin: 0; }
+.hero__title > span { display: block; }
+
+/* Store over Survey, with one line between them: the type of the landing's Start button (bold,
+   uppercase), the Chinese and the English side by side. The line is as wide as
+   the wider of the two. */
+.hero__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 2em;
+}
+.hero__btn {
+  display: flex;
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: .6em;
+  padding: .55em 0;
+  color: var(--fg);
+  white-space: nowrap;
+  font-size: .68em;
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  text-decoration: none;
+  transition: opacity .2s ease;
+}
+.hero__btn + .hero__btn { border-top: 1px solid var(--fg); }
+.hero__btn .bi__zh { font-size: 1.15em; letter-spacing: .04em; }
+.hero__btn:hover { opacity: .55; }
+.hero__btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+/* Phones: the card's zone runs the width of the screen along the bottom (the panel above it). */
+@media (max-width: 700px) {
+  .hero__card { left: var(--frame); width: auto; min-height: 0; padding: 20px 16px 24px; }
+  .hero__infinity { font-size: calc(var(--h1-size) * 1.7); margin-bottom: .6em; }
+  .hero__actions { margin-top: 1.5em; }
+}

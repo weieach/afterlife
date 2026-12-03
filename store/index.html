@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>∞ Underworld Supply Co. — Store</title>
+  <!-- Google Analytics (GA4). The tag isn't loaded on localhost, so local testing doesn't count as visits. -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-D4VZV5WZVJ');
+    if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+      var ga = document.createElement('script');
+      ga.async = true;
+      ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-D4VZV5WZVJ';
+      document.head.appendChild(ga);
+    }
+  </script>
+  <!-- favicon: the hell bank notes cutout (survey/icons/) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../survey/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="180x180" href="../survey/icons/favicon-180.png">
+  <link rel="apple-touch-icon" href="../survey/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Serif+SC:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://use.typekit.net/fbo5bwn.css">
+  <link rel="stylesheet" href="../survey/style.css">
+  <link rel="stylesheet" href="store.css">
+</head>
+<body>
+  <!-- The store: a vending machine selling the five goods picked most in the survey (store.js,
+       machine.js). Text comes from survey/content/*.js, under `store`. -->
+  <div class="screen screen--results screen--store">
+    <header class="topbar">
+      <a class="brand" href="../" data-t="brand"></a>
+      <div class="topbar__actions">
+        <!-- 中文 / EN: the store's language (store.js), the same choice as the survey's -->
+        <div class="lang-switch" role="group" aria-label="语言 Language">
+          <button type="button" data-lang="zh" lang="zh-CN">中文</button><span aria-hidden="true">/</span><button type="button" data-lang="en" lang="en">EN</button>
+        </div>
+        <!-- the vending machine flat and straight on (2D, the default) or turned in perspective (3D) -->
+        <div class="view-switch" role="group" id="view-switch">
+          <button type="button" data-view="2d" aria-pressed="true">2D</button>
+          <button type="button" data-view="3d" aria-pressed="false">3D</button>
+        </div>
+        <!-- shows and hides the vending machine's cart card -->
+        <button class="btn store__cart-btn" type="button" id="cart-btn" aria-controls="vm-cart" aria-expanded="true"></button>
+      </div>
+    </header>
+
+    <!-- The vending machine, the whole page (machine.js) -->
+    <section class="vm-stage" id="vm-stage">
+      <div class="vm-stage__head">
+        <!-- how it works, step by step (store.js fills these from store.machineSteps) -->
+        <ol class="vm-steps" id="vm-steps"></ol>
+      </div>
+      <div class="vm-stage__scene" id="vm-scene"></div>
+      <!-- The machine's cart, beside it (store.js; the header's cart button shows and hides it):
+           the money in it, what's been bought (paid as it drops), and how to send it. -->
+      <aside class="vm-cart" id="vm-cart" aria-labelledby="vm-cart-title">
+        <!-- 1. what's been bought, the money still in, and Confirm -->
+        <div class="vm-cart__step" data-vm-step="list">
+          <h2 class="vm-cart__title" id="vm-cart-title" data-t="store.cartTitle"></h2>
+          <div class="vm-cart__credit">
+            <span class="vm-cart__credit-label" data-t="store.inserted"></span>
+            <strong class="vm-cart__credit-value" id="vm-credit">$0</strong>
+          </div>
+          <button class="link vm-cart__return" type="button" id="vm-return" data-t="store.returnChange"></button>
+          <p class="vm-cart__empty" id="vm-cart-empty" data-t="store.vmEmpty"></p>
+          <ul class="cart__lines vm-cart__lines" id="vm-cart-lines"></ul>
+          <div class="vm-cart__foot" id="vm-cart-foot" hidden>
+            <!-- gives everything back: the prices return to the credit -->
+            <button class="link vm-cart__reset" type="button" id="vm-reset" data-t="store.resetCart"></button>
+            <p class="cart__total"><span data-t="store.paid"></span><strong id="vm-paid"></strong></p>
+            <button class="btn vm-cart__go" type="button" id="vm-confirm" data-t="store.confirm"></button>
+          </div>
+          <p class="vm-cart__status" id="vm-cart-status" role="status" aria-live="polite"></p>
+        </div>
+        <!-- 2. how to send them, in the same card -->
+        <div class="vm-cart__step" data-vm-step="send" hidden>
+          <h2 class="vm-cart__title" id="vm-send-title" data-t="store.sendTitle"></h2>
+          <div class="send vm-cart__send">
+            <button class="send__opt" type="button" id="vm-send-print">
+              <span class="send__icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M8 6h22l10 10v26H8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M30 6v10h10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 26h16M16 32h16M16 38h10" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg>
+              </span>
+              <span class="send__name" data-t="store.print"></span>
+            </button>
+            <button class="send__opt" type="button" id="vm-send-burn">
+              <span class="send__icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M24 4c2 8 12 13 12 25a12 12 0 0 1-24 0c0-6 3-9 5-12 1 4 3 6 5 6-2-7 0-14 2-19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M24 44a6 6 0 0 1-6-6c0-4 4-6 5-10 3 4 7 6 7 10a6 6 0 0 1-6 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="send__name" data-t="store.digital"></span>
+            </button>
+          </div>
+          <button class="btn btn--outline vm-cart__back" type="button" id="vm-back" data-t="store.back"></button>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <!-- The machine's messages: a toast near the top of the screen, or, when a button of the
+       card or the machine caused it, a tooltip on that button (store.js notify) -->
+  <p class="store-toast" id="toast" role="status" aria-live="polite" hidden></p>
+  <p class="store-tip" id="tip" role="status" aria-live="polite" hidden></p>
+
+  <!-- The wallet, fixed at the bottom left of the screen -->
+  <div class="wallet">
+    <!-- debugging only (products.js debug): back to $0, and the promo again in 3s -->
+    <button class="balance-reset" type="button" id="balance-reset" hidden>
+      <span aria-hidden="true">↺</span>
+    </button>
+    <!-- what the visitor has to spend: $0 until they claim the promo's hell dollars. Clicked,
+         the notes pop out of it and land by the vending machine, to drag in (store.js). -->
+    <button class="balance" type="button" id="balance">
+      <span class="balance__label" data-t="store.balance"></span>
+      <span class="balance__value" id="balance-value">$0</span>
+    </button>
+  </div>
+
+
+  <!-- Burning digitally: full screen, the order's cutouts set alight and burnt right through,
+       with the survey's own burn (survey/burn.js) -->
+  <div class="burn" id="burn" role="dialog" aria-modal="true" aria-labelledby="burn-title" hidden>
+    <div class="burn__pile" id="burn-pile" aria-hidden="true"></div>
+    <div class="burn__text">
+      <h2 class="headline burn__title" id="burn-title"></h2>
+      <p class="burn__desc" id="burn-desc"></p>
+    </div>
+    <div class="burn__actions">
+      <button class="link burn__skip" type="button" id="burn-skip" data-t="store.skip"></button>
+      <button class="btn burn__done" type="button" id="burn-done" data-t="store.done" hidden></button>
+    </div>
+  </div>
+
+  <!-- The promo: after 3s on the page, a billion hell dollars, with fireworks bursting from the note.
+       A hot-pink circle laid out like the landing's card (home/home.css .hero__card): the note where
+       the ∞ is, the title, one line, then the two choices as its stacked text buttons. -->
+  <div class="promo" id="promo" role="dialog" aria-modal="true" aria-labelledby="promo-title" aria-describedby="promo-body" hidden>
+    <div class="promo__card">
+      <img class="promo__note" id="promo-note" alt="" draggable="false">
+      <h2 class="headline promo__title" id="promo-title" data-t="promo.title"></h2>
+      <p class="promo__body" id="promo-body"></p>
+      <div class="promo__actions">
+        <button class="promo__btn" type="button" id="promo-claim" data-t="promo.claim"></button>
+        <button class="promo__btn" type="button" id="promo-reject" data-t="promo.reject"></button>
+      </div>
+    </div>
+  </div>
+  <!-- Flame outline (as on the landing, index.html): turns the burn's soft flame particles into
+       a crisp edge while the colour inside stays blurred. Used by .pill__flames (survey/style.css). -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="flame-edge" color-interpolation-filters="sRGB">
+      <feComponentTransfer>
+        <feFuncA type="table" tableValues="0 0.08 0.6 0.88 0.94 0.96 0.97 0.98 0.99 1 1"/>
+      </feComponentTransfer>
+    </filter>
+  </svg>
+  <!-- fireworks: moved into the promo while it's open (behind its text), over the page for the advert's Claim -->
+  <canvas class="fireworks" id="fireworks" aria-hidden="true" hidden></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="../survey/config.js"></script>
+  <script src="../survey/db.js"></script>
+  <script src="../survey/content/en.js"></script>
+  <script src="../survey/content/zh.js"></script>
+  <script src="../survey/content/images.js"></script>
+  <script src="products.js"></script>
+  <script src="paper-model.js"></script>
+  <script src="../survey/burn.js"></script>
+  <script src="fireworks.js"></script>
+  <script src="machine.js"></script>
+  <script src="store.js"></script>
+</body>
+</html>

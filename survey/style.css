@@ -66,8 +66,8 @@ html, body {
 .brand { flex: 0 1 auto; min-width: 0; font-size: 18px; line-height: 1.3; }
 a.brand { color: inherit; text-decoration: none; }
 .topbar__actions { flex: none; display: flex; align-items: center; gap: 8px; }
-/* 中文 / EN on the questions screen: after the logo, pushed right ahead of Back / Continue.
-   The language in use is underlined; the other is faded until hovered. */
+/* 中文 / EN in the top bar of every screen after Start: after the logo, pushed right ahead of
+   the other controls. The language in use is underlined; the other is faded until hovered. */
 .lang-switch { flex: none; display: flex; align-items: baseline; gap: 4px; margin-left: auto; font-size: 14px; line-height: 1.2; }
 .lang-switch > span { opacity: .55; }
 .lang-switch button {
@@ -81,9 +81,13 @@ a.brand { color: inherit; text-decoration: none; }
 }
 .lang-switch button[aria-pressed="true"] { opacity: 1; text-decoration: underline; text-underline-offset: 3px; cursor: default; }
 .lang-switch button:not([aria-pressed="true"]):hover { opacity: 1; }
-#lang-switch button[aria-pressed="true"] { cursor: pointer; } /* the questions' one: clicked again, back to both */
-/* desktop, in the questions' top bar: Back's padding round it (.btn: 12px 28px) */
+/* desktop: Back's padding round it (.btn: 12px 28px) */
 @media (min-width: 701px) { .topbar > .lang-switch { padding: 12px 28px; } }
+/* phones: on the pick screen it's in the settings menu instead (no room beside three buttons) */
+.settings__lang { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.settings__lang .lang-switch { margin-left: 0; font-size: inherit; }
+@media (min-width: 701px) { .settings__phone { display: none; } }
+@media (max-width: 700px) { [data-screen="pick"] .topbar > .lang-switch { display: none; } }
 .topbar__nav { display: flex; align-items: center; gap: 8px; }
 .topbar .btn { height: var(--nav-row); background: #fff; color: #000; border-color: #fff; }
 /* a link as a header button (the gallery's "Take the survey"): its lines centred like a button's */
@@ -228,7 +232,9 @@ html.is-snapping { scroll-snap-type: y mandatory; }
   padding-bottom: 0;
   --reel-size: clamp(72px, min(11vw, 12vh), 140px); /* cutouts in the first panel's row; smaller on short screens */
 }
-.screen--intro .topbar { position: fixed; left: var(--gutter); right: var(--gutter); }
+/* the main page's landing: no fill behind the nav; its text and button blend by difference, so
+   they invert whatever passes beneath (black over white, the opposite colour over the hero) */
+.screen--intro .topbar { position: fixed; left: var(--gutter); right: var(--gutter); mix-blend-mode: difference; }
 
 /* "下滑以继续 Scroll to continue": centred in the header row, faded. app.js adds .is-shown
    after 5s on the first panel and drops it once you scroll on. */
@@ -250,8 +256,8 @@ html.is-snapping { scroll-snap-type: y mandatory; }
 }
 .scroll-tip.is-shown { opacity: .5; visibility: visible; transition: opacity 1.2s ease, visibility 0s; }
 @media (max-width: 700px) {
-  /* the logo takes most of a phone's row: sit at the right end instead of over it */
-  .scroll-tip { left: auto; right: 0; transform: none; font-size: 12px; }
+  /* the logo and "Take the survey" fill a phone's row: hang just under them instead */
+  .scroll-tip { top: 100%; bottom: auto; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .scroll-tip, .scroll-tip.is-shown { transition: none; }
@@ -1088,9 +1094,6 @@ body:has(.screen--intro:not([hidden])) .debug-switch { top: calc(var(--topbar-pa
 }
 .settings .switch { justify-content: space-between; gap: 24px; }
 /* phones only: the language of the floating items' names (and the questions) */
-.settings__lang { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
-.settings__lang .lang-switch { margin-left: 0; font-size: inherit; }
-@media (min-width: 701px) { .settings__phone { display: none; } }
 /* the mode: one of two, as radio buttons; a hairline under it */
 .settings__modes { display: flex; flex-direction: column; gap: 12px; }
 .settings__head { margin: 0 0 -2px; color: var(--muted); }
@@ -1553,10 +1556,6 @@ span.cat-chip.bi { display: inline-flex; }
   /* searching, loose items can lie over the tin's edge (app.js, TIN_SOFT): they go behind it.
      The tin lets taps through, so they can still be picked there; one being dragged comes in front. */
   .stage.is-searching .pill:not(.is-picked):not(.is-dragging) { z-index: -1; }
-  /* the floating items' names in one language (settings, or the questions' 中文 / EN): the
-     other line goes, wherever there are two (a typed-in name has only the one) */
-  body[data-lang="zh"] .pill .pill__zh + .pill__en,
-  body[data-lang="en"] .pill .pill__zh:has(+ .pill__en) { display: none; }
   /* items of the biggest categories (app.js, BIG_CAT): their names a touch smaller */
   .pill.pill--big-cat,
   .stage.is-searching .pill.pill--big-cat:not(.is-picked) { font-size: 11px; }

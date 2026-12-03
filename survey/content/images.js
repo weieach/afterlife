@@ -15,12 +15,12 @@
  * and the square behind an item's image on its detail card. The noise thumbnail for typed-in items drifts through all of them.
  */
 window.SURVEY_IMAGES = {
-  inventory: '../assets/cookie can (web).png', // relative to survey/index.html
+  inventory: '../assets/cookie can (web).png', // relative to survey/ (where app.js and results.html are)
 
   // Web-sized copies (600px WebP) of the originals in "artifact cutout/", sorted into one
   // subfolder per category. Rebuild with `node tools/make-web-cutouts.js` after adding a cutout or
   // moving an item to another category in en.js.
-  base: '../artifact cutout (web, by category)/', // relative to survey/index.html
+  base: '../artifact cutout (web, by category)/', // relative to survey/ (where app.js and results.html are)
 
   // category id (from en.js) -> its subfolder in `base`
   folders: {

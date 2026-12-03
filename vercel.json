@@ -1,5 +1,7 @@
 {
   "redirects": [
-    { "source": "/", "destination": "/survey/", "permanent": false }
+    { "source": "/survey", "destination": "/", "permanent": false },
+    { "source": "/survey/", "destination": "/", "permanent": false },
+    { "source": "/survey/index.html", "destination": "/", "permanent": false }
   ]
 }

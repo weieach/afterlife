@@ -46,7 +46,7 @@ window.SURVEY_CONTENT.en = {
 
   pick: {
     headline: 'If you had to report to the underworld tomorrow, what five items would you take with you?',
-    note: 'Note: Every provided option is sourced from actual online store offerings.', // under the question, with an info icon (English only)
+    note: 'Note: Every provided option is sourced from actual online store offerings.', // under the question, with an info icon
     hint: 'Click on a floating item or drag it in the can to make a selection',
     clear: 'Clear screen',
     tip: 'Tip: Your selection doesn’t have to be an exact match as what you imagine. You can add more details on the next screen.',
@@ -60,9 +60,9 @@ window.SURVEY_CONTENT.en = {
     mode: 'How to find items',
     showEverything: 'Show all objects', // categorization: every item out round the tin, by category
     textOnly: 'Show text only',
-    language: 'Language', // phones: which language the floating items' names (and the questions later) are in
     showAll: 'Show all categories',
     search: 'Search mode',
+    language: 'Language', // phones: the 中文 / EN switch, in the settings menu
     searchPlaceholder: 'Enter name of item...',
     settings: 'Settings',
     categories: 'Browse by categories, or search directly.',
@@ -142,6 +142,73 @@ window.SURVEY_CONTENT.en = {
     you: 'You',
     custom: 'Custom', // the label above a write-in's own name
     demo: 'Sample data: these wishlists are made up to preview the page.',
+  },
+
+  // the store (store/index.html): the five goods picked most often in the survey
+  store: {
+    title: '∞ Underworld Supply Co. — Store',
+    machine: 'Vending machine', // the section's name for screen readers
+    // lettering on the machine itself
+    slotCoins: 'COINS',
+    slotNotes: 'INSERT MONEY', // under the note slot
+    slotLift: 'LIFT', // on the pickup bin's flap
+    soldOut: 'SOLD OUT',
+    view: 'View', // the 2D / 3D switch, for screen readers
+    machineSteps: [ // shown ①②③④ over the machine
+      'Click your purse to take out your hell dollars.',
+      'Drag the money onto the machine to put it in.',
+      'Press the button under a price to buy it.',
+      'Confirm, take your change, and choose how to send what you bought.',
+    ],
+    // the machine's own cart (always on screen beside it) and its replies
+    inserted: 'Money in',
+    returnChange: 'Return change',
+    resetCart: 'Reset cart', // gives everything back: the prices return to the money in the machine
+    paid: 'Paid',
+    vend: 'Buy',
+    confirm: 'Confirm',
+    vmEmpty: 'Nothing bought yet.',
+    insertFirst: 'Insert money first: click your balance and drag the notes in.',
+    notEnough: 'Not enough money in the machine.',
+    moneyIn: 'Money in. Now pick something!',
+    changeOut: 'Here’s your change.',
+    nothingIn: 'There’s no money in the machine.',
+    returnHint: 'Return change: get back the {amount} left in the machine.', // hovering Return change
+    slotEmpty: 'Note slot: drag your hell dollars here to put them in.', // hovering the machine's note slot
+    slotIn: 'Money in: {amount}. Press the button under a price to buy.',
+    takeMoney: 'Take out your hell dollars',
+    money: 'Hell dollars: drag them into the vending machine, or back into your purse',
+    reset: 'Debug: reset the balance to $0 and show the promo again in 3s',
+    cart: 'Cart ({n})',
+    balance: 'Balance',
+    cartTitle: 'Your cart',
+    less: 'One fewer',
+    more: 'One more',
+    remove: 'Remove',
+    back: 'Back',
+    sendTitle: 'How would you like to send them?',
+    print: 'Print & burn at home',
+    digital: 'Burn them digitally',
+    preparing: 'Preparing your paper models…',
+    downloaded: 'Your paper models are downloading',
+    downloadedDesc: 'Burn them somewhere safe: outdoors, in a metal bin, with water nearby.',
+    pdfError: 'Couldn’t make the PDF. Please try again.',
+    burning: 'Burning…',
+    delivered: 'Delivered to the underworld',
+    deliveredDesc: 'Your offerings have been received.',
+    skip: 'Skip',
+    done: 'Back to the store',
+    // printed on each sheet of the PDF
+    sheetSteps: 'Cut along the solid lines · Fold along the dashed lines · Glue the grey tabs',
+    sheetSafety: 'Burn safely: outdoors, in a metal container, with water nearby.',
+  },
+
+  // the store's welcome gift: shown after 3s on the store page; once turned down, an advert above the goods
+  promo: {
+    title: 'Congratulations!',
+    body: 'You’ve received {amount} hell dollars in store credit!',
+    claim: 'Claim',
+    reject: 'No thanks',
   },
 
   // Categorization mode fans these out round the tin, in this order, starting top-left.

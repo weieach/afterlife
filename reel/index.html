@@ -71,9 +71,8 @@
     // The world is 540 × 960 units; the canvas scales it to whatever size the reel is drawn at.
     const W = 540, H = 960;
     const SPAWN_EVERY = 70;    // ms between drops
-    const MAX_ITEMS = 220;     // hard stop, in case the pile never quite reaches the top
-    const FULL_LINE = 30;      // the pile counts as full once a resting item reaches this close to the top
-    const SIZE = [150, 230];   // typical item size in world units (scaled by each cutout's own shape)
+    const SIZE = [120, 184];   // typical item size in world units (scaled by each cutout's own shape)
+    const ITEMS = 6;           // how many cutouts each fill drops
 
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
@@ -199,16 +198,34 @@
       return bag.pop();
     }
 
+    // Of a few random spots, drop over the one where the pile (counting items still falling) is
+    // lowest, so the layers build up evenly instead of in heaps.
+    function dropX(half) {
+      const span = Math.max(1, W - 2 * half);
+      let best = 0, bestDepth = -Infinity;
+      for (let i = 0; i < 6; i++) {
+        const x = half + Math.random() * span;
+        let top = H; // pile surface under x, from the floor up
+        for (const b of dropped) {
+          if (b.bounds.max.x > x - half * 0.5 && b.bounds.min.x < x + half * 0.5) {
+            top -= b.bounds.max.y - b.bounds.min.y; // falling items count as already landed
+          }
+        }
+        if (top > bestDepth) { bestDepth = top; best = x; }
+      }
+      return best;
+    }
+
     function drop() {
       const cut = nextCutout();
       const target = SIZE[0] + Math.random() * (SIZE[1] - SIZE[0]);
       // size by area, so long thin things don't come out huge and round ones tiny
       let s = target / Math.sqrt(cut.area / 0.55);
-      s = Math.min(s, (W * 0.6) / Math.max(cut.iw, cut.ih)); // nothing wider/taller than 60% of the frame
+      s = Math.min(s, (W * 0.48) / Math.max(cut.iw, cut.ih)); // nothing wider/taller than 48% of the frame
       const verts = cut.hull.map((p) => ({ x: p.x * s, y: p.y * s }));
       const centre = Vertices.centre(verts);
       const half = (Math.max(cut.iw, cut.ih) * s) / 2;
-      const x = half + Math.random() * Math.max(1, W - 2 * half);
+      const x = dropX(half);
       const body = Bodies.fromVertices(x, -half - 20, [verts], {
         friction: 0.35,
         frictionStatic: 0.8,
@@ -229,13 +246,8 @@
     let filling = false;
     let lastDrop = 0;
 
-    function isFull(now) {
-      if (dropped.length >= MAX_ITEMS) return true;
-      for (const b of dropped) {
-        const settled = b.isSleeping || (now - b.born > 1500 && b.speed < 0.3);
-        if (settled && b.bounds.min.y < FULL_LINE) return true;
-      }
-      return false;
+    function isFull() {
+      return dropped.length >= ITEMS;
     }
 
     function fill() {
@@ -323,7 +335,7 @@
       const dt = Math.min(now - last, 1000 / 30);
       last = now;
       if (filling) {
-        if (isFull(now)) filling = false;
+        if (isFull()) filling = false;
         else if (now - lastDrop > SPAWN_EVERY && ready.length) { drop(); lastDrop = now; }
       }
       Engine.update(engine, dt);
